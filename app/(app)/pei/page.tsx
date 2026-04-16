@@ -43,6 +43,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { useData } from '@/lib/data-context'
 import {
+  collectFamilyRecommendations,
   fromTextareaValue,
   generatePEISuggestion,
   getAlunoAvaliacoes,
@@ -59,6 +60,7 @@ type DraftState = {
   objetivosGerais: string
   estrategias: string
   indicadores: string
+  recomendacoesFamilia: string
   observacoesGerais: string
   metasCurtoPrazo: MetaCurtoPrazo[]
 }
@@ -69,6 +71,7 @@ function peiToDraft(pei?: PEI | null): DraftState {
     objetivosGerais: pei ? toTextareaValue(pei.objetivosGerais) : '',
     estrategias: pei ? toTextareaValue(pei.estrategias) : '',
     indicadores: pei ? toTextareaValue(pei.indicadores) : '',
+    recomendacoesFamilia: pei ? toTextareaValue(pei.recomendacoesFamilia) : '',
     observacoesGerais: pei?.observacoesGerais ?? '',
     metasCurtoPrazo: pei?.metasCurtoPrazo?.map((meta) => ({ ...meta })) ?? [],
   }
@@ -95,6 +98,10 @@ function PEIContent() {
     () => [...(peiAtual?.historicoVersoes ?? [])].sort((a, b) => b.versao - a.versao),
     [peiAtual]
   )
+  const recomendacoesRecentesAvaliacoes = useMemo(
+    () => collectFamilyRecommendations(avaliacoesAluno, 5),
+    [avaliacoesAluno]
+  )
 
   useEffect(() => {
     setDraft(peiToDraft(peiAtual))
@@ -115,6 +122,7 @@ function PEIContent() {
     metasCurtoPrazo: draft.metasCurtoPrazo.filter((meta) => meta.meta.trim()),
     estrategias: fromTextareaValue(draft.estrategias),
     indicadores: fromTextareaValue(draft.indicadores),
+    recomendacoesFamilia: fromTextareaValue(draft.recomendacoesFamilia),
     observacoesGerais: draft.observacoesGerais.trim(),
   })
 
@@ -125,6 +133,7 @@ function PEIContent() {
         peiAtual.metasCurtoPrazo.length > 0,
         peiAtual.estrategias.length > 0,
         peiAtual.indicadores.length > 0,
+        peiAtual.recomendacoesFamilia.length > 0,
       ]
     : []
   const completionScore = completionItems.length
@@ -651,6 +660,50 @@ function PEIContent() {
                     </Card>
                   </div>
 
+                  <div className="grid gap-6 xl:grid-cols-[1.05fr_0.95fr]">
+                    <Card className="rounded-[30px] border-primary/10 bg-white/90 shadow-[0_24px_70px_-45px_rgba(13,59,102,0.45)] backdrop-blur-sm">
+                      <CardHeader>
+                        <CardTitle className="text-xl">Recomendações para a família no PEI</CardTitle>
+                        <CardDescription>Orientações consolidadas para apoio fora do ambiente terapêutico.</CardDescription>
+                      </CardHeader>
+                      <CardContent className="space-y-3">
+                        {peiAtual.recomendacoesFamilia.length > 0 ? (
+                          peiAtual.recomendacoesFamilia.map((recomendacao, index) => (
+                            <div key={`${recomendacao}-${index}`} className="rounded-[24px] border border-primary/10 bg-primary/5 p-4 text-sm leading-6 text-muted-foreground">
+                              <span className="mr-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary">Família {index + 1}</span>
+                              {recomendacao}
+                            </div>
+                          ))
+                        ) : (
+                          <div className="rounded-[24px] border border-dashed p-5 text-sm text-muted-foreground">
+                            Nenhuma recomendação para a família foi incorporada ao PEI desta versão.
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+
+                    <Card className="rounded-[30px] border-primary/10 bg-white/90 shadow-[0_24px_70px_-45px_rgba(13,59,102,0.45)] backdrop-blur-sm">
+                      <CardHeader>
+                        <CardTitle className="text-xl">Referência nas avaliações</CardTitle>
+                        <CardDescription>Últimas recomendações que chegaram pelo registro avaliativo.</CardDescription>
+                      </CardHeader>
+                      <CardContent className="space-y-3">
+                        {recomendacoesRecentesAvaliacoes.length > 0 ? (
+                          recomendacoesRecentesAvaliacoes.map((recomendacao, index) => (
+                            <div key={`${recomendacao}-${index}`} className="rounded-[24px] border border-border/70 bg-muted/20 p-4 text-sm leading-6">
+                              <span className="mr-2 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">Avaliação {index + 1}</span>
+                              {recomendacao}
+                            </div>
+                          ))
+                        ) : (
+                          <div className="rounded-[24px] border border-dashed p-5 text-sm text-muted-foreground">
+                            As avaliações ainda não possuem recomendações para a família.
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+                  </div>
+
                   <Card className="rounded-[30px] border-primary/10 bg-white/90 shadow-[0_24px_70px_-45px_rgba(13,59,102,0.45)] backdrop-blur-sm">
                     <CardHeader>
                       <CardTitle className="text-xl">Observações gerais</CardTitle>
@@ -783,6 +836,22 @@ function PEIContent() {
                             </div>
                           ))}
                         </div>
+                      </div>
+
+                      <div className="space-y-2 rounded-[24px] border border-border/70 bg-muted/20 p-4">
+                        <Label htmlFor="recomendacoesFamilia">Recomendações para a família</Label>
+                        <Textarea
+                          id="recomendacoesFamilia"
+                          rows={5}
+                          disabled={!isEditing}
+                          value={draft.recomendacoesFamilia}
+                          onChange={(event) => setDraft((prev) => ({ ...prev, recomendacoesFamilia: event.target.value }))}
+                          placeholder="Uma recomendação por linha"
+                          className="bg-white/90"
+                        />
+                        <p className="text-xs leading-6 text-muted-foreground">
+                          Este bloco é alimentado pelas avaliações e pode ser refinado manualmente para a versão atual do PEI.
+                        </p>
                       </div>
 
                       <div className="space-y-2 rounded-[24px] border border-border/70 bg-muted/20 p-4">

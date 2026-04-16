@@ -32,6 +32,25 @@ export function averageDominios(dominios: DominiosAvaliacaoValues): number {
   return valores.reduce((acc, value) => acc + value, 0) / valores.length
 }
 
+export function normalizeAvaliacao(avaliacao: Avaliacao): Avaliacao {
+  return {
+    ...avaliacao,
+    nome: avaliacao.nome?.trim() || 'Avaliação de acompanhamento',
+    descricao: avaliacao.descricao?.trim() || 'Registro clínico estruturado do atendimento.',
+    recomendacaoFamilia: avaliacao.recomendacaoFamilia?.trim() || '',
+    observacoes: avaliacao.observacoes?.trim() || '',
+  }
+}
+
+export function collectFamilyRecommendations(avaliacoesAluno: Avaliacao[], limit = 4) {
+  const normalized = avaliacoesAluno
+    .map((avaliacao) => normalizeAvaliacao(avaliacao).recomendacaoFamilia)
+    .map((item) => item.trim())
+    .filter(Boolean)
+
+  return [...new Set(normalized)].slice(0, limit)
+}
+
 export function sortByDateDesc<T extends { data: string }>(items: T[]): T[] {
   return [...items].sort((a, b) => new Date(b.data).getTime() - new Date(a.data).getTime())
 }
@@ -41,7 +60,11 @@ export function sortByIsoDateAsc<T extends { data: string }>(items: T[]): T[] {
 }
 
 export function getAlunoAvaliacoes(avaliacoes: Avaliacao[], alunoId: string): Avaliacao[] {
-  return sortByDateDesc(avaliacoes.filter((avaliacao) => avaliacao.alunoId === alunoId))
+  return sortByDateDesc(
+    avaliacoes
+      .filter((avaliacao) => avaliacao.alunoId === alunoId)
+      .map((avaliacao) => normalizeAvaliacao(avaliacao))
+  )
 }
 
 export function getAlunoPEI(peis: PEI[], alunoId: string): PEI | undefined {
@@ -241,6 +264,7 @@ export function createPEISnapshot(pei: PEI): PEIVersionSnapshot {
       metasCurtoPrazo: pei.metasCurtoPrazo.map((meta) => ({ ...meta })),
       estrategias: [...pei.estrategias],
       indicadores: [...pei.indicadores],
+      recomendacoesFamilia: [...pei.recomendacoesFamilia],
       observacoesGerais: pei.observacoesGerais,
     },
   }
@@ -249,8 +273,16 @@ export function createPEISnapshot(pei: PEI): PEIVersionSnapshot {
 export function normalizePEI(pei: PEI): PEI {
   return {
     ...pei,
+    recomendacoesFamilia: pei.recomendacoesFamilia ?? [],
     observacoesGerais: pei.observacoesGerais ?? '',
-    historicoVersoes: pei.historicoVersoes ?? [],
+    historicoVersoes: (pei.historicoVersoes ?? []).map((snapshot) => ({
+      ...snapshot,
+      conteudo: {
+        ...snapshot.conteudo,
+        recomendacoesFamilia: snapshot.conteudo.recomendacoesFamilia ?? [],
+        observacoesGerais: snapshot.conteudo.observacoesGerais ?? '',
+      },
+    })),
   }
 }
 
@@ -321,6 +353,10 @@ export function generatePEISuggestion(aluno: Aluno, avaliacoesAluno: Avaliacao[]
         'Adesão à rotina combinada.',
         'Frequência de registros pelos profissionais.',
       ],
+      recomendacoesFamilia: [
+        'Compartilhar com a equipe situações de rotina que geram maior engajamento ou desconforto.',
+        'Manter uma rotina previsível com apoio visual simples em casa.',
+      ],
       observacoesGerais: 'Sugestão inicial gerada sem histórico avaliativo robusto. Requer validação clínica.',
       dataAprovacao: undefined,
     }
@@ -340,6 +376,7 @@ export function generatePEISuggestion(aluno: Aluno, avaliacoesAluno: Avaliacao[]
   const indicadores = dominiosPrioritarios.map(
     (dominio) => `Evolução da pontuação em ${dominio.label.toLowerCase()} nas próximas avaliações.`
   )
+  const recomendacoesFamilia = collectFamilyRecommendations(avaliacoesAluno)
 
   const resumo = summarizeRecentEvolution(avaliacoesAluno)
 
@@ -353,6 +390,13 @@ export function generatePEISuggestion(aluno: Aluno, avaliacoesAluno: Avaliacao[]
     metasCurtoPrazo,
     estrategias,
     indicadores,
+    recomendacoesFamilia:
+      recomendacoesFamilia.length > 0
+        ? recomendacoesFamilia
+        : [
+            'Compartilhar com a equipe situações de maior regulação e de maior desafio observadas em casa.',
+            'Aplicar em casa estratégias simples alinhadas com a rotina terapêutica e registrar a resposta do aluno.',
+          ],
     observacoesGerais: `${resumo.texto} Sugestão automatizada para revisão do profissional responsável.`,
   }
 }

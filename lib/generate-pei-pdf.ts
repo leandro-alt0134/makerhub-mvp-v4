@@ -298,6 +298,32 @@ export async function generatePEIPDF({ aluno, pei, avaliacoes, profissionais }: 
   y += 6
   drawSeparator()
 
+  // ==================== RECOMENDAÇÕES PARA A FAMÍLIA ====================
+  if (pei.recomendacoesFamilia.length > 0) {
+    checkPageBreak(40)
+    doc.setTextColor(...colors.primary)
+    doc.setFontSize(12)
+    doc.setFont('helvetica', 'bold')
+    doc.text('RECOMENDAÇÕES PARA A FAMÍLIA', margin, y)
+    y += 10
+
+    doc.setTextColor(...colors.text)
+    doc.setFontSize(10)
+    doc.setFont('helvetica', 'normal')
+
+    pei.recomendacoesFamilia.forEach((recomendacao) => {
+      checkPageBreak(14)
+      doc.setFillColor(...colors.accent)
+      doc.circle(margin + 3, y - 1.5, 2, 'F')
+      const lines = doc.splitTextToSize(recomendacao, contentWidth - 15)
+      doc.text(lines, margin + 10, y)
+      y += lines.length * 6 + 4
+    })
+
+    y += 6
+    drawSeparator()
+  }
+
   // ==================== OBSERVAÇÕES GERAIS ====================
   if (pei.observacoesGerais) {
     checkPageBreak(40)
@@ -325,6 +351,7 @@ export async function generatePEIPDF({ aluno, pei, avaliacoes, profissionais }: 
   y += 10
 
   const profissionaisAluno = profissionais.filter(p => aluno.profissionais.includes(p.id))
+  const avaliacoesConsideradas = avaliacoes.slice(0, 3)
   
   profissionaisAluno.forEach((prof) => {
     checkPageBreak(14)
@@ -337,6 +364,30 @@ export async function generatePEIPDF({ aluno, pei, avaliacoes, profissionais }: 
     doc.text(` - ${prof.especialidade}`, margin + doc.getTextWidth(prof.nome), y)
     y += 8
   })
+
+  if (avaliacoesConsideradas.length > 0) {
+    y += 4
+    drawSeparator()
+    checkPageBreak(40)
+    doc.setTextColor(...colors.primary)
+    doc.setFontSize(12)
+    doc.setFont('helvetica', 'bold')
+    doc.text('AVALIAÇÕES CONSIDERADAS', margin, y)
+    y += 10
+
+    avaliacoesConsideradas.forEach((avaliacao) => {
+      checkPageBreak(18)
+      doc.setTextColor(...colors.text)
+      doc.setFontSize(10)
+      doc.setFont('helvetica', 'bold')
+      doc.text(avaliacao.nome || 'Avaliação de acompanhamento', margin, y)
+      y += 5
+      doc.setFont('helvetica', 'normal')
+      const descricao = doc.splitTextToSize(avaliacao.descricao || avaliacao.observacoes || '', contentWidth)
+      doc.text(descricao, margin, y)
+      y += descricao.length * 5 + 4
+    })
+  }
 
   // ==================== RODAPÉ ====================
   const addFooter = (pageNum: number, totalPages: number) => {

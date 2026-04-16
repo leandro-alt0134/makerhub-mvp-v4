@@ -45,9 +45,12 @@ export interface Avaliacao {
   id: string
   alunoId: string
   profissionalId: string
+  nome: string
+  descricao: string
   data: string
   dominios: DominiosAvaliacaoValues
   observacoes: string
+  recomendacaoFamilia: string
 }
 
 export interface MetaCurtoPrazo {
@@ -67,6 +70,7 @@ export interface PEIVersionSnapshot {
     metasCurtoPrazo: MetaCurtoPrazo[]
     estrategias: string[]
     indicadores: string[]
+    recomendacoesFamilia: string[]
     observacoesGerais?: string
   }
 }
@@ -83,6 +87,7 @@ export interface PEI {
   metasCurtoPrazo: MetaCurtoPrazo[]
   estrategias: string[]
   indicadores: string[]
+  recomendacoesFamilia: string[]
   observacoesGerais?: string
   historicoVersoes?: PEIVersionSnapshot[]
 }
@@ -188,6 +193,8 @@ export const avaliacoes: Avaliacao[] = [
     id: '1',
     alunoId: '1',
     profissionalId: '1',
+    nome: 'Avaliação psicológica trimestral',
+    descricao: 'Revisão clínica do trimestre com foco em comunicação funcional, interação social e autorregulação.',
     data: '2024-03-20',
     dominios: {
       comunicacao: 4,
@@ -200,11 +207,15 @@ export const avaliacoes: Avaliacao[] = [
     },
     observacoes:
       'Lucas demonstrou excelente progresso na comunicação verbal. Consegue expressar necessidades com clareza e mantém contato visual por períodos mais longos. Recomenda-se continuar com as atividades de interação social em grupo.',
+    recomendacaoFamilia:
+      'Manter rotina diária com momentos curtos de conversa guiada, incentivar pedidos verbais espontâneos e registrar situações em que Lucas inicia interação sem ajuda.',
   },
   {
     id: '2',
     alunoId: '1',
     profissionalId: '2',
+    nome: 'Avaliação fonoaudiológica de acompanhamento',
+    descricao: 'Registro voltado à evolução da linguagem receptiva e expressiva em ambiente terapêutico.',
     data: '2024-02-15',
     dominios: {
       comunicacao: 3,
@@ -217,11 +228,15 @@ export const avaliacoes: Avaliacao[] = [
     },
     observacoes:
       'Progresso consistente na articulação de palavras. A fluência verbal melhorou significativamente desde a última avaliação.',
+    recomendacaoFamilia:
+      'Reforçar a nomeação de objetos e ações em casa, oferecendo tempo de resposta e evitando completar imediatamente as frases da criança.',
   },
   {
     id: '3',
     alunoId: '1',
     profissionalId: '1',
+    nome: 'Avaliação inicial do trimestre',
+    descricao: 'Levantamento de linha de base para planejamento do período letivo e terapêutico.',
     data: '2024-01-10',
     dominios: {
       comunicacao: 3,
@@ -234,11 +249,15 @@ export const avaliacoes: Avaliacao[] = [
     },
     observacoes:
       'Início do trimestre. Lucas apresenta boa disposição para as atividades. Precisa de mais estímulo na área de interação social.',
+    recomendacaoFamilia:
+      'Promover brincadeiras estruturadas em dupla, com turnos curtos e combinados simples, para estimular trocas sociais em ambiente seguro.',
   },
   {
     id: '4',
     alunoId: '2',
     profissionalId: '1',
+    nome: 'Avaliação interdisciplinar de rotina',
+    descricao: 'Acompanhamento clínico com ênfase em atenção, participação e adaptação de estratégias.',
     data: '2024-03-18',
     dominios: {
       comunicacao: 3,
@@ -251,11 +270,15 @@ export const avaliacoes: Avaliacao[] = [
     },
     observacoes:
       'Sofia mantém desempenho estável. A atenção continua sendo um ponto de trabalho devido ao TDAH. Sugere-se ajustes nas estratégias de concentração.',
+    recomendacaoFamilia:
+      'Organizar tarefas em blocos curtos, usar apoio visual para começo, meio e fim da atividade e reduzir estímulos concorrentes durante estudos e rotina.',
   },
   {
     id: '5',
     alunoId: '3',
     profissionalId: '5',
+    nome: 'Avaliação neuropediátrica de acompanhamento',
+    descricao: 'Monitoramento do quadro global, episódios de sobrecarga sensorial e resposta ao plano atual.',
     data: '2024-03-15',
     dominios: {
       comunicacao: 2,
@@ -268,11 +291,15 @@ export const avaliacoes: Avaliacao[] = [
     },
     observacoes:
       'Miguel está em fase de adaptação ao programa. Requer atenção especial e acompanhamento mais frequente. Apresentou alguns episódios de sobrecarga sensorial que precisam ser monitorados.',
+    recomendacaoFamilia:
+      'Antecipar mudanças de rotina com apoio visual, observar sinais prévios de desconforto sensorial e disponibilizar objeto ou espaço de regulação já conhecido por Miguel.',
   },
   {
     id: '6',
     alunoId: '4',
     profissionalId: '2',
+    nome: 'Avaliação integrada de desempenho',
+    descricao: 'Síntese da evolução funcional com destaque para comunicação, atenção e aprendizagem.',
     data: '2024-03-10',
     dominios: {
       comunicacao: 4,
@@ -285,11 +312,15 @@ export const avaliacoes: Avaliacao[] = [
     },
     observacoes:
       'Helena apresenta excelente evolução em todas as áreas. Demonstra grande capacidade de adaptação e aprendizado. Pode-se considerar redução gradual da frequência de sessões.',
+    recomendacaoFamilia:
+      'Manter desafios graduais de autonomia em casa, como pequenas responsabilidades diárias, e continuar reforçando verbalmente comportamentos independentes.',
   },
   {
     id: '7',
     alunoId: '5',
     profissionalId: '3',
+    nome: 'Avaliação ocupacional de grupo',
+    descricao: 'Observação do desempenho em atividades coletivas, autonomia e interação com os pares.',
     data: '2024-02-28',
     dominios: {
       comunicacao: 3,
@@ -302,6 +333,8 @@ export const avaliacoes: Avaliacao[] = [
     },
     observacoes:
       'Arthur evoluiu significativamente na interação social. Participa ativamente de atividades em grupo e demonstra empatia com colegas.',
+    recomendacaoFamilia:
+      'Estimular encontros breves com colegas ou familiares próximos, com atividades colaborativas e mediação mínima para consolidar iniciativas sociais.',
   },
 ]
 
@@ -337,6 +370,11 @@ export const peis: PEI[] = [
       'Frequência de identificação correta de emoções',
       'Tempo de participação em atividades grupais',
     ],
+    recomendacoesFamilia: [
+      'Manter momentos diários de conversa guiada com perguntas simples e tempo de resposta.',
+      'Promover brincadeiras cooperativas curtas para estimular turnos e contato social.',
+      'Registrar situações de comunicação espontânea para alinhamento com a equipe.',
+    ],
     observacoesGerais:
       'Plano aprovado e em execução. Recomenda-se revisão multidisciplinar ao final do trimestre.',
     historicoVersoes: [
@@ -362,6 +400,10 @@ export const peis: PEI[] = [
           indicadores: [
             'Número de iniciativas de comunicação por sessão',
             'Duração das interações sociais',
+          ],
+          recomendacoesFamilia: [
+            'Usar combinados visuais para início e término de brincadeiras.',
+            'Estimular pedidos verbais em rotinas simples do dia a dia.',
           ],
           observacoesGerais: 'Versão inicial para discussão em reunião clínica.',
         },
@@ -399,6 +441,11 @@ export const peis: PEI[] = [
       'Tempo de tolerância a estímulos sensoriais',
       'Percentual de sucesso nas atividades de autocuidado',
       'Frequência de comportamentos disruptivos',
+    ],
+    recomendacoesFamilia: [
+      'Antecipar transições com apoio visual e linguagem breve.',
+      'Observar gatilhos sensoriais e comunicar padrões à equipe terapêutica.',
+      'Valorizar pequenas iniciativas de autonomia em rotinas de autocuidado.',
     ],
     observacoesGerais:
       'PEI em revisão clínica. Requer alinhamento entre equipe terapêutica e responsáveis.',

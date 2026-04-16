@@ -36,6 +36,8 @@ function NovaAvaliacaoContent() {
   const [formData, setFormData] = useState({
     alunoId: alunoId || '',
     profissionalId: profissionalPadrao,
+    nome: '',
+    descricao: '',
     data: new Date().toISOString().split('T')[0],
     dominios: {
       comunicacao: 3,
@@ -47,6 +49,7 @@ function NovaAvaliacaoContent() {
       aprendizagemCognicao: 3,
     },
     observacoes: '',
+    recomendacaoFamilia: '',
   })
 
   const mediaAtual = useMemo(() => {
@@ -85,8 +88,23 @@ function NovaAvaliacaoContent() {
       return
     }
 
+    if (!formData.nome.trim()) {
+      toast.error('Informe um nome para a avaliação.')
+      return
+    }
+
+    if (!formData.descricao.trim()) {
+      toast.error('Adicione uma descrição resumida da avaliação.')
+      return
+    }
+
     if (!formData.observacoes.trim()) {
       toast.error('Adicione um comentário qualitativo para enriquecer a simulação.')
+      return
+    }
+
+    if (!formData.recomendacaoFamilia.trim()) {
+      toast.error('Inclua uma recomendação para a família.')
       return
     }
 
@@ -96,9 +114,12 @@ function NovaAvaliacaoContent() {
     addAvaliacao({
       alunoId: formData.alunoId,
       profissionalId: formData.profissionalId,
+      nome: formData.nome.trim(),
+      descricao: formData.descricao.trim(),
       data: formData.data,
       dominios: formData.dominios,
-      observacoes: formData.observacoes,
+      observacoes: formData.observacoes.trim(),
+      recomendacaoFamilia: formData.recomendacaoFamilia.trim(),
     })
 
     toast.success('Avaliação registrada com sucesso!')
@@ -115,7 +136,7 @@ function NovaAvaliacaoContent() {
         </Button>
         <div>
           <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">Nova avaliação</h1>
-          <p className="text-muted-foreground">Registre um novo acompanhamento com escala de 1 a 5 e observação clínica.</p>
+          <p className="text-muted-foreground">Registre o nome, a descrição, a leitura clínica e uma recomendação direcionada à família.</p>
         </div>
       </div>
 
@@ -163,6 +184,29 @@ function NovaAvaliacaoContent() {
                     ))}
                   </SelectContent>
                 </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="nome">Nome da avaliação *</Label>
+                <Input
+                  id="nome"
+                  value={formData.nome}
+                  onChange={(event) => setFormData((prev) => ({ ...prev, nome: event.target.value }))}
+                  placeholder="Ex.: Avaliação psicológica trimestral"
+                  required
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="descricao">Descrição da avaliação *</Label>
+                <Textarea
+                  id="descricao"
+                  rows={4}
+                  value={formData.descricao}
+                  onChange={(event) => setFormData((prev) => ({ ...prev, descricao: event.target.value }))}
+                  placeholder="Ex.: Síntese do objetivo da avaliação, contexto observado e foco do registro."
+                  className="resize-none"
+                />
               </div>
 
               <div className="space-y-2">
@@ -232,18 +276,39 @@ function NovaAvaliacaoContent() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Observações qualitativas</CardTitle>
+            <CardTitle>Observações qualitativas e orientação à família</CardTitle>
             <CardDescription>
-              Registre percepções clínicas, contexto da sessão e pontos de atenção para enriquecer o histórico.
+              Registre percepções clínicas, contexto da sessão e uma recomendação prática para aparecer também no PEI.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <Textarea
-              rows={6}
-              placeholder="Ex.: O aluno apresentou melhor engajamento em atividades estruturadas, mas ainda exige mediação para iniciar interação social..."
-              value={formData.observacoes}
-              onChange={(event) => setFormData((prev) => ({ ...prev, observacoes: event.target.value }))}
-            />
+            <div className="grid gap-4 xl:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="observacoes">Observações qualitativas *</Label>
+                <Textarea
+                  id="observacoes"
+                  rows={7}
+                  placeholder="Ex.: O aluno apresentou melhor engajamento em atividades estruturadas, mas ainda exige mediação para iniciar interação social..."
+                  value={formData.observacoes}
+                  onChange={(event) => setFormData((prev) => ({ ...prev, observacoes: event.target.value }))}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="recomendacaoFamilia">Recomendação para a família *</Label>
+                <Textarea
+                  id="recomendacaoFamilia"
+                  rows={7}
+                  placeholder="Ex.: Em casa, manter combinados visuais para transições e registrar quais situações geram maior conforto ou desconforto."
+                  value={formData.recomendacaoFamilia}
+                  onChange={(event) => setFormData((prev) => ({ ...prev, recomendacaoFamilia: event.target.value }))}
+                />
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-primary/15 bg-primary/5 p-4 text-sm text-muted-foreground">
+              A recomendação para a família ficará visível no histórico da avaliação e alimentará a seção correspondente do PEI gerado para o aluno.
+            </div>
 
             <div className="flex flex-wrap justify-end gap-3">
               <Button type="button" variant="outline" asChild>

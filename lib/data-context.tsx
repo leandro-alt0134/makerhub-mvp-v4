@@ -9,7 +9,7 @@ import {
   type Avaliacao,
   type PEI,
 } from './mock-data'
-import { calculateAge, createPEISnapshot, enrichAlunosWithInsights, normalizePEI } from './data-utils'
+import { calculateAge, createPEISnapshot, enrichAlunosWithInsights, normalizeAvaliacao, normalizePEI } from './data-utils'
 
 interface DataContextType {
   alunos: Aluno[]
@@ -30,7 +30,7 @@ interface DataContextType {
 const STORAGE_KEY = 'makerhub.demo.data.v3'
 
 function createInitialState() {
-  const avaliacoes = [...seedAvaliacoes]
+  const avaliacoes = seedAvaliacoes.map(normalizeAvaliacao)
   const alunos = enrichAlunosWithInsights([...seedAlunos], avaliacoes)
   const peis = seedPEIs.map(normalizePEI)
   return { alunos, avaliacoes, peis }
@@ -51,9 +51,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
     try {
       const parsed = JSON.parse(saved) as typeof state
+      const normalizedAvaliacoes = (parsed.avaliacoes ?? seedAvaliacoes).map(normalizeAvaliacao)
       setState({
-        alunos: enrichAlunosWithInsights(parsed.alunos ?? seedAlunos, parsed.avaliacoes ?? seedAvaliacoes),
-        avaliacoes: parsed.avaliacoes ?? seedAvaliacoes,
+        alunos: enrichAlunosWithInsights(parsed.alunos ?? seedAlunos, normalizedAvaliacoes),
+        avaliacoes: normalizedAvaliacoes,
         peis: (parsed.peis ?? seedPEIs).map(normalizePEI),
       })
     } catch {
@@ -104,10 +105,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const addAvaliacao = useCallback((avaliacaoData: Omit<Avaliacao, 'id'>) => {
-    const newAvaliacao: Avaliacao = {
+    const newAvaliacao: Avaliacao = normalizeAvaliacao({
       ...avaliacaoData,
       id: String(Date.now()),
-    }
+    })
 
     setState((prev: typeof state) => {
       const nextAvaliacoes = [...prev.avaliacoes, newAvaliacao]
@@ -171,6 +172,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
         metasCurtoPrazo: data.metasCurtoPrazo,
         estrategias: data.estrategias,
         indicadores: data.indicadores,
+        recomendacoesFamilia: data.recomendacoesFamilia,
         observacoesGerais: data.observacoesGerais,
         historicoVersoes: history,
       })
@@ -224,6 +226,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
         metasCurtoPrazo: snapshot.conteudo.metasCurtoPrazo,
         estrategias: snapshot.conteudo.estrategias,
         indicadores: snapshot.conteudo.indicadores,
+        recomendacoesFamilia: snapshot.conteudo.recomendacoesFamilia,
         observacoesGerais: snapshot.conteudo.observacoesGerais,
         historicoVersoes: nextHistory,
       })

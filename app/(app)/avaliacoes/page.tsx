@@ -47,7 +47,10 @@ function AvaliacoesContent() {
       const matchSearch =
         !query ||
         aluno?.nome.toLowerCase().includes(query) ||
-        avaliacao.observacoes.toLowerCase().includes(query)
+        avaliacao.nome.toLowerCase().includes(query) ||
+        avaliacao.descricao.toLowerCase().includes(query) ||
+        avaliacao.observacoes.toLowerCase().includes(query) ||
+        avaliacao.recomendacaoFamilia.toLowerCase().includes(query)
       const matchProfissional =
         profissionalFilter === 'todos' || avaliacao.profissionalId === profissionalFilter
       const matchAluno = !alunoFilter || avaliacao.alunoId === alunoFilter
@@ -122,7 +125,7 @@ function AvaliacoesContent() {
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Buscar por aluno ou observação clínica..."
+              placeholder="Buscar por aluno, nome da avaliação, descrição ou recomendação..."
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               className="pl-9"
@@ -200,11 +203,16 @@ function AvaliacoesContent() {
                                   </AvatarFallback>
                                 </Avatar>
                                 <div>
-                                  <CardTitle className="text-lg">{aluno?.nome ?? 'Aluno removido'}</CardTitle>
-                                  <CardDescription className="flex flex-wrap items-center gap-2">
-                                    <span>{new Date(avaliacao.data).toLocaleDateString('pt-BR')}</span>
-                                    <span>·</span>
-                                    <span>{profissional?.nome ?? 'Profissional não identificado'}</span>
+                                  <CardTitle className="text-lg">{avaliacao.nome}</CardTitle>
+                                  <CardDescription className="space-y-1">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      <span>{aluno?.nome ?? 'Aluno removido'}</span>
+                                      <span>·</span>
+                                      <span>{new Date(avaliacao.data).toLocaleDateString('pt-BR')}</span>
+                                      <span>·</span>
+                                      <span>{profissional?.nome ?? 'Profissional não identificado'}</span>
+                                    </div>
+                                    <span className="block text-sm leading-relaxed">{avaliacao.descricao}</span>
                                   </CardDescription>
                                 </div>
                               </div>
@@ -239,9 +247,19 @@ function AvaliacoesContent() {
                                 ))}
                               </div>
 
-                              <div className="rounded-2xl bg-muted/40 p-4">
-                                <p className="text-sm font-medium">Observações qualitativas</p>
-                                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{avaliacao.observacoes}</p>
+                              <div className="grid gap-4 xl:grid-cols-3">
+                                <div className="rounded-2xl bg-muted/40 p-4 xl:col-span-1">
+                                  <p className="text-sm font-medium">Descrição da avaliação</p>
+                                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{avaliacao.descricao}</p>
+                                </div>
+                                <div className="rounded-2xl bg-muted/40 p-4 xl:col-span-1">
+                                  <p className="text-sm font-medium">Observações qualitativas</p>
+                                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{avaliacao.observacoes}</p>
+                                </div>
+                                <div className="rounded-2xl border border-primary/15 bg-primary/5 p-4 xl:col-span-1">
+                                  <p className="text-sm font-medium text-primary">Recomendação para a família</p>
+                                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{avaliacao.recomendacaoFamilia || 'Nenhuma recomendação registrada nesta avaliação.'}</p>
+                                </div>
                               </div>
 
                               <div className="flex justify-end">

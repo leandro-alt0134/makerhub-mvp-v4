@@ -310,8 +310,11 @@ export default function PerfilAlunoPage({ params }: { params: Promise<{ id: stri
               return (
                 <Card key={avaliacao.id}>
                   <CardHeader className="pb-3">
-                    <CardTitle className="text-lg">{new Date(avaliacao.data).toLocaleDateString('pt-BR')}</CardTitle>
-                    <CardDescription>{profissional?.nome ?? 'Profissional não identificado'}</CardDescription>
+                    <CardTitle className="text-lg">{avaliacao.nome}</CardTitle>
+                    <CardDescription className="space-y-1">
+                      <span className="block">{new Date(avaliacao.data).toLocaleDateString('pt-BR')} · {profissional?.nome ?? 'Profissional não identificado'}</span>
+                      <span className="block text-sm leading-relaxed">{avaliacao.descricao}</span>
+                    </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -323,9 +326,19 @@ export default function PerfilAlunoPage({ params }: { params: Promise<{ id: stri
                       ))}
                     </div>
 
-                    <div className="rounded-2xl bg-muted/40 p-4">
-                      <p className="text-sm font-medium">Observações qualitativas</p>
-                      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{avaliacao.observacoes}</p>
+                    <div className="grid gap-4 xl:grid-cols-3">
+                      <div className="rounded-2xl bg-muted/40 p-4">
+                        <p className="text-sm font-medium">Descrição da avaliação</p>
+                        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{avaliacao.descricao}</p>
+                      </div>
+                      <div className="rounded-2xl bg-muted/40 p-4">
+                        <p className="text-sm font-medium">Observações qualitativas</p>
+                        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{avaliacao.observacoes}</p>
+                      </div>
+                      <div className="rounded-2xl border border-primary/15 bg-primary/5 p-4">
+                        <p className="text-sm font-medium text-primary">Recomendação para a família</p>
+                        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{avaliacao.recomendacaoFamilia || 'Nenhuma recomendação registrada nesta avaliação.'}</p>
+                      </div>
                     </div>
                   </CardContent>
                 </Card>
